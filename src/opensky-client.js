@@ -277,53 +277,11 @@ class OpenSkyClient {
   // ---------------------------------------------------------------------------
   // Aircraft metadata - OpenSky
   // ---------------------------------------------------------------------------
-
-  async getAircraftMetadata(icao24) {
-    const hex = normalizeHex(icao24);
-
-    if (!hex) {
-      return null;
-    }
-
-    const cached = getCached(metadataCache, hex);
-
-    if (cached !== undefined) {
-      return cached;
-    }
-
-    try {
-      const url = `${this.baseUrl}/metadata/aircraft/icao/${encodeURIComponent(hex)}`;
-      const data = await this.curlGet(url);
-
-      if (!data) {
-        setCached(metadataCache, hex, null, NEGATIVE_CACHE_TTL);
-        return null;
-      }
-
-      const metadata = {
-        registration: data.registration || null,
-        manufacturerName: data.manufacturerName || null,
-        model: data.model || null,
-        typecode: data.typecode || null,
-        owner: data.owner || null,
-      };
-
-      const hasData = Object.values(metadata).some(Boolean);
-
-      setCached(
-        metadataCache,
-        hex,
-        hasData ? metadata : null,
-        hasData ? METADATA_CACHE_TTL : NEGATIVE_CACHE_TTL
-      );
-
-      return hasData ? metadata : null;
-    } catch (error) {
-      console.warn(`⚠️ OpenSky metadata failed for ${hex}: ${error.message}`);
-      setCached(metadataCache, hex, null, NEGATIVE_CACHE_TTL);
-      return null;
-    }
-  }
+async getAircraftMetadata(icao24) {
+  // OpenSky aircraft metadata endpoint returns HTTP 410.
+  // Live aircraft positions still use /states/all.
+  return null;
+}
 
   // ---------------------------------------------------------------------------
   // Flight state data
@@ -529,88 +487,57 @@ class OpenSkyClient {
   // Unified aircraft identification
   // ---------------------------------------------------------------------------
 
-  async resolveAircraftType(aircraft) {
-    const emptyResult = {
-      typecode: null,
-      model: null,
-      manufacturer: null,
-      registration: null,
-    };
+async resolveAircraftType(aircraft) {
+  const result = {
+    typecode: null,
+    model: null,
+    manufacturer: null,
+    registration: null
+  };
 
-    if (!aircraft?.icao24) {
-      return emptyResult;
+  if (!aircraft?.icao24) {
+    return result;
+  }
+
+  const hex = String(aircraft.icao24).trim().toLowerCase();
+
+  // 1. HexDB
+  try {
+    const hexdb = await this.getAircraftFromHexDB(hex);
+
+    if (hexdb) {
+      result.typecode = hexdb.typecode || null;
+      result.model = hexdb.model || null;
+      result.manufacturer = hexdb.manufacturer || null;
+      result.registration = hexdb.registration || null;
     }
+  } catch (error) {
+    console.warn(`HexDB lookup failed: ${error.message}`);
+  }
 
-    const hex = normalizeHex(aircraft.icao24);
-
-    let result = { ...emptyResult };
-
-    // 1. OpenSky - primary source.
+  // 2. AirLabs - fill any missing fields
+  if (
+    !result.typecode ||
+    !result.model ||
+    !result.manufacturer ||
+    !result.registration
+  ) {
     try {
-      if (config.tracking?.fetchMetadata) {
-        const metadata = await this.getAircraftMetadata(hex);
+      const airlabs = await this.getAircraftFromAirLabs(hex);
 
-        if (metadata) {
-          result.typecode = metadata.typecode || null;
-          result.model = metadata.model || null;
-          result.manufacturer = metadata.manufacturerName || null;
-          result.registration = metadata.registration || null;
-        }
+      if (airlabs) {
+        result.typecode ||= airlabs.typecode || null;
+        result.model ||= airlabs.model || null;
+        result.manufacturer ||= airlabs.manufacturer || null;
+        result.registration ||= airlabs.registration || null;
       }
     } catch (error) {
-      console.warn(`⚠️ OpenSky metadata failed for ${hex}: ${error.message}`);
+      console.warn(`AirLabs lookup failed: ${error.message}`);
     }
-
-    // 2. HexDB - fill any missing fields.
-    if (
-      !result.typecode ||
-      !result.model ||
-      !result.manufacturer ||
-      !result.registration
-    ) {
-      try {
-        const hexdb = await this.getAircraftFromHexDB(hex);
-
-        if (hexdb) {
-          result.typecode ||= hexdb.typecode || null;
-          result.model ||= hexdb.model || null;
-          result.manufacturer ||= hexdb.manufacturer || null;
-          result.registration ||= hexdb.registration || null;
-        }
-      } catch (error) {
-        console.warn(`⚠️ HexDB failed for ${hex}: ${error.message}`);
-      }
-    }
-
-    // 3. AirLabs - fill remaining gaps.
-    if (
-      !result.typecode ||
-      !result.model ||
-      !result.manufacturer ||
-      !result.registration
-    ) {
-      try {
-        const airlabs = await this.getAircraftFromAirLabs(hex);
-
-        if (airlabs) {
-          result.typecode ||= airlabs.typecode || null;
-          result.model ||= airlabs.model || null;
-          result.manufacturer ||= airlabs.manufacturer || null;
-          result.registration ||= airlabs.registration || null;
-        }
-      } catch (error) {
-        console.warn(`⚠️ AirLabs failed for ${hex}: ${error.message}`);
-      }
-    }
-
-    // Always return the same predictable object shape.
-    return {
-      typecode: result.typecode || null,
-      model: result.model || null,
-      manufacturer: result.manufacturer || null,
-      registration: result.registration || null,
-    };
   }
+
+  return result;
+}
 
   // ---------------------------------------------------------------------------
   // Unit conversions
