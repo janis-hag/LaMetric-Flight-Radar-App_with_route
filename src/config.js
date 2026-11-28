@@ -1,6 +1,12 @@
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
+const soundSetting = String(
+  process.env.NOTIFICATION_SOUND ?? 'true'
+).trim().toLowerCase();
+
+const soundEnabled = !['false', '0', 'no', 'off'].includes(soundSetting);
+
 module.exports = {
   // LaMetric Device Configuration
   lametric: {
@@ -23,7 +29,7 @@ module.exports = {
     fetchMetadata: process.env.FETCH_AIRCRAFT_METADATA === 'true',
 
     // Notification sound switch
-    soundEnabled: process.env.NOTIFICATION_SOUND !== 'false',
+  soundEnabled: soundEnabled,
   },
 
   // OpenSky API Configuration
