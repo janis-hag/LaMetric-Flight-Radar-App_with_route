@@ -16,6 +16,11 @@ class LaMetricClient {
 
     console.log(`📡 LaMetric client initialized`);
     console.log(`   Device: ${this.deviceIp}`);
+    console.log(
+  `🔊 Notification sound: ${
+    config.tracking.soundEnabled ? 'ENABLED' : 'DISABLED'
+  }`
+);
   }
 
   /**
@@ -137,13 +142,16 @@ class LaMetricClient {
      }
    };
 
-   // Sound is optional
-   if (config.tracking.soundEnabled) {
-     payload.model.sound = {
-       category: 'notifications',
-       id: 'notification'
-     };
-   }
+// Add sound only when explicitly enabled.
+if (config.tracking.soundEnabled === true) {
+  payload.model.sound = {
+    category: 'notifications',
+    id: 'notification'
+  };
+} else {
+  delete payload.model.sound;
+  console.log('🔇 Sending notification without sound');
+}
 
    return this.pushRawNotification(payload);
  }
