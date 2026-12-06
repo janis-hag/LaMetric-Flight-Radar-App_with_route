@@ -245,7 +245,7 @@ async function getFlightRoute(callsign, batchRoute = null) {
   }
 
   // Prefer a route returned by the batch lookup
-  if (batchorigin && batchdestination) {
+  if (batchRoute?.origin && batchRoute?.destination) {
     cacheRoute(normalized, batchRoute);
     return batchRoute;
   }
@@ -278,13 +278,13 @@ async function getFlightRoute(callsign, batchRoute = null) {
     const flightRoute = data?.response?.flightroute;
 
     const origin =
-      flightorigin?.iata_code ||
-      flightorigin?.icao_code ||
+      flightRoute?.origin?.iata_code ||
+      flightRoute?.origin?.icao_code ||
       null;
 
     const destination =
-      flightdestination?.iata_code ||
-      flightdestination?.icao_code ||
+      flightRoute?.destination?.iata_code ||
+      flightRoute?.destination?.icao_code ||
       null;
 
     if (origin && destination) {
@@ -464,8 +464,8 @@ class FlightMonitor {
           );
         }
 
-        const origin = route?.origin || null;
-        const destination = route?.destination || null;
+        const originCode = route?.origin || null;
+        const destinationCode = route?.destination || null;
 
         const origin = resolveAirportName(originCode);
         const destination = resolveAirportName(destinationCode);
