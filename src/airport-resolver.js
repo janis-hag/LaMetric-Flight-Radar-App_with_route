@@ -53,9 +53,8 @@ function loadAirports() {
 const iata = row[index.iata_code]?.trim().toUpperCase();
 const icao = row[index.icao_code]?.trim().toUpperCase();
 const city = row[index.municipality]?.trim();
-const scheduled = row[index.scheduled_service]?.trim();
 
-if (!city || scheduled !== 'yes') {
+if (!city) {
   continue;
 }
 
