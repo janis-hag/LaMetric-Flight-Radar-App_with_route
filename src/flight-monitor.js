@@ -468,15 +468,17 @@ class FlightMonitor {
         const originCode = route?.origin || null;
         const destinationCode = route?.destination || null;
 
-        const origin = resolveAirportName(originCode);
-        const destination = resolveAirportName(destinationCode);
+        // Use city names when available; otherwise retain airport codes.
+        const origin = resolveAirportName(originCode) || originCode;
+        const destination =
+          resolveAirportName(destinationCode) || destinationCode;
 
         console.log(
           `   Route codes: ${originCode || '?'} → ${destinationCode || '?'}`
         );
 
         console.log(
-          `   Resolved cities: ${origin || '?'} → ${destination || '?'}`
+          `   Route display: ${origin || '?'} → ${destination || '?'}`
         );
         
         // Log the aircraft without unknown placeholders or distance
