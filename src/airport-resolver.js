@@ -49,22 +49,28 @@ function loadAirports() {
   for (const line of lines) {
     const row = parseCsvLine(line);
 
-    const iata = row[index.iata_code]?.trim().toUpperCase();
-    const city = row[index.municipality]?.trim();
-    const scheduled = row[index.scheduled_service]?.trim();
+    
+const iata = row[index.iata_code]?.trim().toUpperCase();
+const icao = row[index.ident]?.trim().toUpperCase();
+const city = row[index.municipality]?.trim();
+const scheduled = row[index.scheduled_service]?.trim();
 
-    if (
-      !iata ||
-      !/^[A-Z]{3}$/.test(iata) ||
-      !city ||
-      scheduled !== 'yes'
-    ) {
-      continue;
-    }
+if (!city || scheduled !== 'yes') {
+  continue;
+}
 
-    if (!airportMap.has(iata)) {
-      airportMap.set(iata, city);
-    }
+if (iata && /^[A-Z]{3}$/.test(iata)) {
+  if (!airportMap.has(iata)) {
+    airportMap.set(iata, city);
+  }
+}
+
+if (icao && /^[A-Z]{4}$/.test(icao)) {
+  if (!airportMap.has(icao)) {
+    airportMap.set(icao, city);
+  }
+}
+
   }
 
   console.log(`🛫 Loaded ${airportMap.size} IATA airport names`);
