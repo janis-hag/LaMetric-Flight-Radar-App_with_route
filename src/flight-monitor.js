@@ -464,19 +464,20 @@ class FlightMonitor {
           );
         }
 
-        console.log(
-          `  Route codes: ${originCode || '?'} → ${destinationCode || '?'}`
-          );
-
-        console.log(
-         `   Resolved cities: ${origin || '?'} → ${destination || '?'}`
-          );
 
         const originCode = route?.origin || null;
         const destinationCode = route?.destination || null;
 
         const origin = resolveAirportName(originCode);
         const destination = resolveAirportName(destinationCode);
+
+        console.log(
+          `   Route codes: ${originCode || '?'} → ${destinationCode || '?'}`
+        );
+
+        console.log(
+          `   Resolved cities: ${origin || '?'} → ${destination || '?'}`
+        );
         
         // Log the aircraft without unknown placeholders or distance
         const logParts = [callsign];
