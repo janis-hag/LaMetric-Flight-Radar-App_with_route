@@ -464,6 +464,14 @@ class FlightMonitor {
           );
         }
 
+        console.log(
+          `  Route codes: ${originCode || '?'} → ${destinationCode || '?'}`
+          );
+
+        console.log(
+         `   Resolved cities: ${origin || '?'} → ${destination || '?'}`
+          );
+
         const originCode = route?.origin || null;
         const destinationCode = route?.destination || null;
 
