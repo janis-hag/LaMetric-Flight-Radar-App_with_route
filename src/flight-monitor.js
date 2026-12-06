@@ -9,6 +9,7 @@ const config = require('./config');
 const OpenSkyClient = require('./opensky-client');
 const LaMetricClient = require('./lametric-client');
 const { filterByDistance } = require('./distance');
+const { resolveAirportName } = require('./airport-resolver');
 
 // -----------------------------------------------------------------------------
 // Route lookup cache
@@ -244,7 +245,7 @@ async function getFlightRoute(callsign, batchRoute = null) {
   }
 
   // Prefer a route returned by the batch lookup
-  if (batchRoute?.origin && batchRoute?.destination) {
+  if (batchorigin && batchdestination) {
     cacheRoute(normalized, batchRoute);
     return batchRoute;
   }
@@ -277,13 +278,13 @@ async function getFlightRoute(callsign, batchRoute = null) {
     const flightRoute = data?.response?.flightroute;
 
     const origin =
-      flightRoute?.origin?.iata_code ||
-      flightRoute?.origin?.icao_code ||
+      flightorigin?.iata_code ||
+      flightorigin?.icao_code ||
       null;
 
     const destination =
-      flightRoute?.destination?.iata_code ||
-      flightRoute?.destination?.icao_code ||
+      flightdestination?.iata_code ||
+      flightdestination?.icao_code ||
       null;
 
     if (origin && destination) {
@@ -466,6 +467,9 @@ class FlightMonitor {
         const origin = route?.origin || null;
         const destination = route?.destination || null;
 
+        const origin = resolveAirportName(originCode);
+        const destination = resolveAirportName(destinationCode);
+        
         // Log the aircraft without unknown placeholders or distance
         const logParts = [callsign];
 
