@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const airportMap = new Map();
-const csvPath = path.join(__dirname, '../data/airports.csv');
+const csvPath = path.join(__dirname, '../data/airport-codes.csv');
 
 function parseCsvLine(line) {
   const fields = [];
