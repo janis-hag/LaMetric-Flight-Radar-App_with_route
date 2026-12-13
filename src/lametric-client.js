@@ -8,6 +8,21 @@
 const { execSync } = require('child_process');
 const config = require('./config');
 
+function formatCityName(city) {
+  return city.split(',')[0].trim().slice(0, 12).trim();
+}
+
+function groupText(text, groupSize = 9) {
+  const characters = Array.from(text);
+  const groups = [];
+
+  for (let index = 0; index < characters.length; index += groupSize) {
+    groups.push(characters.slice(index, index + groupSize).join(''));
+  }
+
+  return groups.join(' ');
+}
+
 class LaMetricClient {
   constructor() {
     this.deviceIp = config.lametric.deviceIp;
@@ -114,7 +129,9 @@ class LaMetricClient {
    const parts = [callsign];
 
    if (flight.origin && flight.destination) {
-    parts.push(`${flight.origin} → ${flight.destination}`);
+    parts.push(
+      `${formatCityName(flight.origin)} → ${formatCityName(flight.destination)}`
+    );
    }
 
    if (aircraftModel) {
@@ -126,7 +143,7 @@ class LaMetricClient {
    }
 
 
-   const scrollingText = parts.join(' |');
+   const scrollingText = groupText(parts.join(' |'));
     
 
    const payload = {
